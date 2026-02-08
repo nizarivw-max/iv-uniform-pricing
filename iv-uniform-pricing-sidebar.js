@@ -321,19 +321,40 @@
         console.log('IV Pricing: Initializing sidebar...');
         
         function runSetup() {
-            setTimeout(function() {
-                loadFieldData();
-                createSidebar();
-                attachEventListeners();
-                updateSidebar();
-                console.log('IV Pricing: Sidebar setup complete!');
-            }, 500);
+            // Wait for MachForm to be fully loaded
+            var attempts = 0;
+            var maxAttempts = 10;
+            
+            function trySetup() {
+                attempts++;
+                
+                // Check if page is ready
+                var form = document.querySelector('form[id^="form_"]');
+                var body = document.body;
+                
+                if (form && body) {
+                    console.log('IV Pricing: Form detected, creating sidebar...');
+                    loadFieldData();
+                    createSidebar();
+                    attachEventListeners();
+                    updateSidebar();
+                    console.log('IV Pricing: Sidebar setup complete!');
+                } else if (attempts < maxAttempts) {
+                    console.log('IV Pricing: Waiting for form... attempt', attempts);
+                    setTimeout(trySetup, 500);
+                } else {
+                    console.error('IV Pricing: Form not found after', maxAttempts, 'attempts');
+                }
+            }
+            
+            trySetup();
         }
         
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', runSetup);
         } else {
-            runSetup();
+            // Page already loaded, wait a bit then run
+            setTimeout(runSetup, 1000);
         }
     }
     
